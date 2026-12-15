@@ -125,7 +125,11 @@ const controller = {
     controller.pointerDown(activePanel, cursor.x, cursor.y);
   },
 
-  switchPanel() { setActive(activePanel === 'left' ? 'right' : 'left'); },
+  switchPanel() {
+    if (state.phase !== 'playing') return false;
+    setActive(activePanel === 'left' ? 'right' : 'left');
+    return true;
+  },
 
   pan(dx, dy) {
     if (view.zoom <= 1) return;
@@ -287,11 +291,16 @@ window.addEventListener('resize', fitStage);
 function boot() {
   hud.initHud();
   bindInput(controller, { left: leftCanvas, right: rightCanvas });
-  document.getElementById('start-btn').addEventListener('click', () => controller.start());
-  document.getElementById('next-btn').addEventListener('click', () => controller.next());
-  document.getElementById('again-btn').addEventListener('click', () => controller.restart());
-  document.getElementById('hint-btn').addEventListener('click', () => controller.hint());
-  document.getElementById('mute-btn').addEventListener('click', () => controller.toggleMute());
+  // After a button click, drop focus so keyboard play (Enter/arrows) isn't captured by the button.
+  const wire = (id, fn) => {
+    const el = document.getElementById(id);
+    el.addEventListener('click', (e) => { fn(); e.currentTarget.blur(); });
+  };
+  wire('start-btn', () => controller.start());
+  wire('next-btn', () => controller.next());
+  wire('again-btn', () => controller.restart());
+  wire('hint-btn', () => controller.hint());
+  wire('mute-btn', () => controller.toggleMute());
   setActive('left');
   fitStage();
 

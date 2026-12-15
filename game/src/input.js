@@ -56,7 +56,7 @@ export function bindInput(controller, canvases) {
       case '+': case '=': controller.zoomStep(1); break;
       case '-': case '_': controller.zoomStep(-1); break;
       case 'Enter': case ' ': controller.primary(); e.preventDefault(); break;
-      case 'Tab': controller.switchPanel(); e.preventDefault(); break;
+      case 'Tab': if (controller.switchPanel()) e.preventDefault(); break;
       case 'h': case 'H': controller.hint(); break;
       case 'n': case 'N': controller.next(); break;
       case 'r': case 'R': controller.restart(); break;

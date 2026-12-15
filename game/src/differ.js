@@ -33,25 +33,29 @@ function feasibleKinds(item) {
   return kinds;
 }
 
-/** Produce a recoloured copy of a colour that is clearly different but still tasteful. */
-function recolor(rng, c) {
+/** Produce a recoloured copy of a colour that is clearly different but still tasteful.
+ *  `difficulty` (0 easy → 1 hard) narrows the shift so later levels hide the change more. */
+function recolor(rng, c, difficulty) {
   if (c.s < 22) {
     // near-grey: a hue shift would not read, so change lightness and add some saturation
     const dir = c.l > 50 ? -1 : 1;
-    return hsl(rng.range(0, 360), 40, clamp(c.l + dir * 26, 16, 84), c.a);
+    const l = clamp(c.l + dir * (30 - difficulty * 12), 16, 84);
+    return hsl(rng.range(0, 360), 40, l, c.a);
   }
-  const amount = rng.range(55, 150) * (rng.chance(0.5) ? 1 : -1);
+  const lo = 38 - difficulty * 10; // 38 → 28
+  const hi = 150 - difficulty * 70; // 150 → 80
+  const amount = rng.range(lo, hi) * (rng.chance(0.5) ? 1 : -1);
   return shiftHue(c, amount, rng.range(-10, 10));
 }
 
 /** Apply one mutation to a cloned item, returning the marker geometry it creates. */
-function applyMutation(rng, item, kind) {
+function applyMutation(rng, item, kind, difficulty) {
   const base = clamp((item.r || 34) * (item.s || 1), 22, 48);
   const center = { x: item.x, y: item.y };
 
   if (kind === 'color') {
     const which = rng.chance(0.5) ? 'fill' : 'fill2';
-    item[which] = recolor(rng, item[which]);
+    item[which] = recolor(rng, item[which], difficulty);
     return { leftPos: center, rightPos: center, radius: base };
   }
 
@@ -62,7 +66,7 @@ function applyMutation(rng, item, kind) {
 
   if (kind === 'move') {
     const ang = rng.range(0, Math.PI * 2);
-    const dist = rng.range(16, 30);
+    const dist = rng.range(16, 30) - difficulty * 6; // subtler nudges later on
     const nx = clamp(item.x + Math.cos(ang) * dist, 40, SCENE_W - 40);
     const ny = clamp(item.y + Math.sin(ang) * dist, 40, SCENE_H - 40);
     const left = center;
@@ -129,7 +133,7 @@ function assignKinds(rng, targets) {
  * Generate the left items, right items and diff list for a scene.
  * `seed` makes the whole puzzle reproducible; `count` is the desired number of differences.
  */
-export function generateDifferences(scene, seed, count) {
+export function generateDifferences(scene, seed, count, difficulty = 0) {
   const rng = new Rng(seed);
   const leftItems = scene.items;
   const targets = pickTargets(rng, leftItems, count, 64);
@@ -142,7 +146,7 @@ export function generateDifferences(scene, seed, count) {
   const diffs = [];
   for (let i = 0; i < targets.length; i++) {
     const clone = byId.get(targets[i].id);
-    const geom = applyMutation(rng, clone, kinds[i]);
+    const geom = applyMutation(rng, clone, kinds[i], difficulty);
     diffs.push({
       id: targets[i].id,
       kind: kinds[i],

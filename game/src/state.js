@@ -51,7 +51,8 @@ export class GameState {
     const sceneRng = new Rng(mixSeed(this.baseSeed, i * 2 + 1));
     const scene = buildScene(i, sceneRng, palette);
     const count = Math.min(DIFFS_PER_LEVEL[i] ?? 6, scene.items.filter((it) => it.diffable !== false).length);
-    const { leftItems, rightItems, diffs } = generateDifferences(scene, mixSeed(this.baseSeed, i * 2 + 2), count);
+    const difficulty = LEVEL_COUNT > 1 ? i / (LEVEL_COUNT - 1) : 0;
+    const { leftItems, rightItems, diffs } = generateDifferences(scene, mixSeed(this.baseSeed, i * 2 + 2), count, difficulty);
 
     this.palette = palette;
     this.scene = scene;

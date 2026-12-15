@@ -104,6 +104,7 @@ const controller = {
       hud.toast('Not quite', 'bad');
     }
     hud.updateHud(state);
+    syncPhase(); // a final find flips the phase; show the overlay now, not next frame
   },
 
   hover(panel, x, y) {
@@ -239,6 +240,19 @@ function render() {
   drawPanel(rightCtx, rightCanvas, sceneCanvases.right, 'right');
 }
 
+/** Run a phase transition's one-time side effects (overlays, sound) exactly once. */
+function syncPhase() {
+  if (state.phase === prevPhase) return;
+  if (state.phase === 'levelclear') {
+    hud.showLevelClear(state);
+    if (state.lastTimedOut) sound.wrong(); else sound.levelClear();
+  } else if (state.phase === 'results') {
+    hud.showResults(state);
+    sound.fanfare();
+  }
+  prevPhase = state.phase;
+}
+
 // ---- main loop ----
 let last = performance.now();
 function frame(now) {
@@ -255,18 +269,7 @@ function frame(now) {
   fields.right.update(dt);
   for (const p of ['left', 'right']) wrongMarks[p] = wrongMarks[p].filter((w) => clock - w.born < 0.6);
 
-  // phase transitions → overlays
-  if (state.phase !== prevPhase) {
-    if (state.phase === 'levelclear') {
-      hud.showLevelClear(state);
-      if (state.lastTimedOut) sound.wrong(); else sound.levelClear();
-    } else if (state.phase === 'results') {
-      hud.showResults(state);
-      sound.fanfare();
-    }
-    prevPhase = state.phase;
-  }
-
+  syncPhase();
   render();
   if (state.phase === 'playing') hud.updateHud(state);
   requestAnimationFrame(frame);
@@ -312,6 +315,12 @@ function boot() {
     prevPhase = state.phase;
   } else if (!handled) {
     hud.showTitle();
+  }
+
+  // A small inspection hook for automated play-testing (opt-in via ?debug=1). It only reads/drives
+  // the public controller; it is inert unless the flag is present and loads nothing.
+  if (new URLSearchParams(window.location.search).get('debug') === '1') {
+    window.__dt = { controller, state, view, cursor: () => cursor };
   }
 
   requestAnimationFrame(frame);

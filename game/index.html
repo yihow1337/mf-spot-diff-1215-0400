@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOUBLE TAKE — Spot the Difference</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div id="fit">
+  <main id="stage" aria-label="DOUBLE TAKE spot the difference game">
+
+    <header class="hud">
+      <div class="hud-left">
+        <div class="wordmark">DOUBLE<span>·</span>TAKE</div>
+        <div class="level-chip">
+          <div class="lname">Level <span id="level-num">1</span> — <span id="level-name">Lantern Market</span></div>
+          <div class="level-dots" id="level-dots"></div>
+        </div>
+      </div>
+      <div class="hud-center">
+        <div class="counter"><span class="rem"><b id="remaining">5</b> left</span> · found <b id="found-count">0</b> of <b id="total-count">5</b></div>
+        <div class="timer" id="timer">
+          <div class="timer-fill" id="timer-fill"></div>
+          <div class="timer-text" id="timer-text">75s</div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="stat" id="combo-wrap"><div class="k">COMBO</div><div class="v" id="combo">x2</div></div>
+        <div class="stat"><div class="k">SCORE</div><div class="v" id="score">0</div></div>
+        <button class="btn" id="hint-btn" title="Reveal a difference (H)">Hint <span class="count" id="hint-count">3</span></button>
+        <button class="btn icon-btn" id="mute-btn" title="Mute (M)">♪</button>
+      </div>
+    </header>
+
+    <section class="board" id="board">
+      <div class="panel" id="panel-left">
+        <span class="tag">ORIGINAL</span>
+        <canvas id="left-canvas" aria-label="Left picture"></canvas>
+      </div>
+      <div class="divider">
+        <div class="vs">FIND</div>
+        <div class="found-dots" id="found-dots"></div>
+      </div>
+      <div class="panel" id="panel-right">
+        <span class="tag">COPY</span>
+        <canvas id="right-canvas" aria-label="Right picture — slightly different"></canvas>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span><kbd>Arrows</kbd> aim</span>
+      <span><kbd>Enter</kbd> mark</span>
+      <span><kbd>H</kbd> hint</span>
+      <span><kbd>WASD</kbd> pan</span>
+      <span><kbd>+ −</kbd> zoom</span>
+      <span><kbd>Tab</kbd> switch</span>
+      <span><kbd>N</kbd> next</span>
+      <span><kbd>R</kbd> restart</span>
+    </footer>
+
+    <div id="message"></div>
+
+    <!-- Title overlay -->
+    <div class="overlay show" id="title-screen">
+      <h1>DOUBLE<span> TAKE</span></h1>
+      <p class="tagline">Two pictures. A handful of quiet differences. Study both panels, click every change before the clock runs out, and chase your combo across five hand-drawn worlds.</p>
+      <button class="cta" id="start-btn">▶ Play</button>
+      <div class="legend">
+        <div><kbd>Click</kbd> mark a difference on either picture</div>
+        <div><kbd>H</kbd> reveal one (costs time &amp; points)</div>
+        <div><kbd>Arrows</kbd>+<kbd>Enter</kbd> play with the keyboard</div>
+        <div><kbd>WASD</kbd> pan · <kbd>+</kbd><kbd>−</kbd> zoom in close</div>
+      </div>
+    </div>
+
+    <!-- Level-clear overlay -->
+    <div class="overlay" id="level-screen">
+      <h2 id="level-title">Level Cleared!</h2>
+      <div class="stat-grid">
+        <div class="cell"><div class="k">FOUND</div><div class="v" id="lc-found">5/5</div></div>
+        <div class="cell"><div class="k">TIME BONUS</div><div class="v accent" id="lc-bonus">+120</div></div>
+        <div class="cell"><div class="k">SCORE</div><div class="v" id="lc-score">640</div></div>
+      </div>
+      <button class="cta" id="next-btn">Next Level ▶</button>
+    </div>
+
+    <!-- Results overlay -->
+    <div class="overlay" id="results-screen">
+      <h2>Final Score</h2>
+      <div class="big-score" id="final-score">0</div>
+      <table class="level-table" id="results-table"></table>
+      <button class="cta" id="again-btn">↻ Play Again</button>
+    </div>
+
+  </main>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
